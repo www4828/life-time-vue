@@ -124,6 +124,7 @@ import PageLayout from "@/businessComponent/pageLayout/index.vue";
 import { ElMessageBox } from "element-plus";
 import { cloneDeep } from "lodash-es";
 import { useRouter } from "vue-router";
+import { Session } from "@/utils/storage";
 
 interface PageInfo {
   currentPage: number;
@@ -240,6 +241,7 @@ const searchHandle = () => {
 };
 
 const editHandle = (row: ApiModel) => {
+  Session.set('pageParams', JSON.stringify(searchParamsModel.pageParams))
   emits("edit", row);
 };
 const deleteHandle = (row: ApiModel) => {
@@ -261,7 +263,13 @@ watch(
   () => props.groupCode,
   (newValue, oldValue) => {
     searchModel.value[1].value = newValue == "1000" ? "" : newValue;
-    paginationChange({ currentPage: 1, pageSize: 10 });
+    let pageParams = JSON.parse(Session.get('pageParams'))
+    if(pageParams?.pageIndex){
+      paginationChange({ currentPage: pageParams?.pageIndex || 1, pageSize: pageParams?.pageSize || 10 });
+    }else{
+      paginationChange({ currentPage: 1, pageSize: 10 });
+
+    }
   },
   {
     immediate: true,

@@ -134,6 +134,7 @@ import SqlCreate from "./components/sqlCreate.vue";
 import { useApiData } from "@/views/api/api/useApiData";
 import ButtonGropup from "@/components/ButtonGroup/ButtonGropup.vue";
 import SnowflakeId from "snowflake-id";
+import { Session } from "@/utils/storage.js";
 
 const apiInfoSever = new ApiInfoService();
 const apiGroupSever = new ApiGroupService();
@@ -193,6 +194,7 @@ const closeDialog = () => {
 };
 
 const handleNodeClick = (node: any) => {
+  Session.remove('pageParams')
   apiState.groupCode = node.code;
 };
 

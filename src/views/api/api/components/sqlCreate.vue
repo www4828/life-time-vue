@@ -323,25 +323,38 @@ const sqlParse = () => {
     .then((res) => {
       state.loading = false;
       if(res.data.resColumns.length > 0){
-        let resColumns = res.data.reqColumns.filter((item: string) => {
-          let index = state.responseParams.findIndex((i: RequestInfoModel) => i.paramName == item);
+        let resColumns = res.data.resColumns.filter((item: any) => {
+          let index = state.responseParams.findIndex((i: RequestInfoModel) => i.paramName == item.colName.split(',')[0]);
           return index === -1;
-        });
-        resColumns.forEach((item: string) => {
+        })
+        
+        let colList = res.data.resColumns.map((i: any)=>i.colName.split(',')[0])
+        let delColumns = state.responseParams.filter((item: any) => {
+          return (colList.indexOf(item.paramName) < 0)
+        }).map(i=> i.paramName)
+
+        resColumns.forEach((item: any) => {
           state.responseParams.push({
             apiCode: props.apiInfo?.apiBaseInfo.apiCode!,
-            paramName: item,
-            columnName: item,
+            paramName: item.colName.split(',')[0],
+            columnName: item.colName.split(',')[1],
             paramType: 'String',
             paramModel: "response",
           } as RequestInfoModel);
         });
+        
+        state.responseParams = state.responseParams.filter(i=> delColumns.indexOf(i.paramName) < 0 )
+      }else{
+        state.responseParams = []
       }
-      if(res.data.reqColumns.length > 0){
+      if(res.data.reqColumns.length > 0){ // 请求参数
         let reqColumns = res.data.reqColumns.filter((item: string) => {
           let index = state.requestParams.findIndex((i: RequestInfoModel) => i.paramName == item);
           return index === -1;
         });
+        let reqDelColumns = state.requestParams.filter((item: any) => {
+          return (res.data.reqColumns.indexOf(item.paramName) < 0)
+        }).map(i=> i.paramName)
         reqColumns.forEach((item: string) => {
           state.requestParams.push({
             apiCode: props.apiInfo?.apiBaseInfo.apiCode!,
@@ -351,6 +364,9 @@ const sqlParse = () => {
             paramModel: "request",
           } as RequestInfoModel);
         });
+        state.requestParams = state.requestParams.filter(i=> reqDelColumns.indexOf(i.paramName) < 0 )
+      }else{
+        state.requestParams = []
       }
     });
 };
